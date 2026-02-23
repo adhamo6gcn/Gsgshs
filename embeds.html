@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bot_name }} - Embed Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #5865F2;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --text-primary: #fff;
+            --text-secondary: #aaa;
+            --border-color: #444;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-warning { background: var(--warning); color: #333; }
+        .btn-danger { background: var(--danger); }
+        .btn-info { background: var(--info); }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        
+        .add-button {
+            width: 100%;
+            padding: 15px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .embed-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .embed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .embed-title {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .color-input {
+            width: 100px;
+            height: 40px;
+            padding: 5px;
+        }
+        
+        .buttons-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-color);
+        }
+        
+        .button-type-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .button-type-tab {
+            padding: 10px 20px;
+            background: var(--bg-primary);
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        
+        .button-type-tab.active {
+            background: var(--primary);
+        }
+        
+        .button-item {
+            background: var(--bg-primary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: grid;
+            gap: 10px;
+        }
+        
+        .button-row {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .button-remove {
+            justify-self: end;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 15px;
+            cursor: pointer;
+        }
+        
+        .send-status {
+            color: var(--success);
+            margin-bottom: 10px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span style="font-size: 32px;">📦</span>
+                Embed Builder - {{ server_name }}
+            </h1>
+            <button class="btn btn-primary" onclick="window.location.href='/server/{{ server_id }}'">⬅️ رجوع</button>
+        </div>
+
+        <button class="add-button" onclick="addNewEmbed()">
+            ➕ إضافة إيمبد جديد
+        </button>
+
+        <div id="embedsContainer"></div>
+    </div>
+
+    <script>
+        let embeds = [];
+        let currentServerId = '{{ server_id }}';
+        let allRoles = [];
+
+        // تحميل الرتب عند بداية الصفحة
+        fetch(`/api/guilds/${currentServerId}/roles`)
+            .then(res => res.json())
+            .then(roles => {
+                allRoles = roles;
+            })
+            .catch(err => console.log('خطأ في تحميل الرتب:', err));
+
+        function addNewEmbed() {
+            embeds.push({
+                channelId: '',
+                title: '',
+                description: '',
+                color: '#5865F2',
+                image: '',
+                thumbnail: '',
+                buttons: []
+            });
+            renderEmbeds();
+        }
+
+        function renderEmbeds() {
+            const container = document.getElementById('embedsContainer');
+            container.innerHTML = '';
+
+            embeds.forEach((embed, index) => {
+                const embedDiv = document.createElement('div');
+                embedDiv.className = 'embed-card';
+                embedDiv.innerHTML = `
+                    <div class="embed-header">
+                        <span class="embed-title">📌 إيمبد #${index + 1}</span>
+                        <div>
+                            <button class="btn btn-success" onclick="sendEmbed(${index})" style="margin-left: 10px;">📤 إرسال</button>
+                            <button class="btn btn-danger" onclick="removeEmbed(${index})">🗑️ حذف</button>
+                        </div>
+                    </div>
+
+                    <div id="send-status-${index}" class="send-status"></div>
+
+                    <div class="form-group">
+                        <label>📢 القناة (ID):</label>
+                        <input type="text" class="form-control" value="${embed.channelId || ''}" onchange="updateEmbed(${index}, 'channelId', this.value)" placeholder="أدخل ID القناة">
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎨 اللون:</label>
+                        <input type="color" class="form-control color-input" value="${embed.color || '#5865F2'}" onchange="updateEmbed(${index}, 'color', this.value)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>📝 العنوان:</label>
+                        <input type="text" class="form-control" value="${embed.title || ''}" onchange="updateEmbed(${index}, 'title', this.value)" placeholder="عنوان الإيمبد">
+                    </div>
+
+                    <div class="form-group">
+                        <label>📄 الوصف:</label>
+                        <textarea class="form-control" rows="3" onchange="updateEmbed(${index}, 'description', this.value)" placeholder="وصف الإيمبد">${embed.description || ''}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🖼️ رابط الصورة:</label>
+                        <input type="url" class="form-control" value="${embed.image || ''}" onchange="updateEmbed(${index}, 'image', this.value)" placeholder="https://example.com/image.png">
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎞️ رابط الصورة المصغرة:</label>
+                        <input type="url" class="form-control" value="${embed.thumbnail || ''}" onchange="updateEmbed(${index}, 'thumbnail', this.value)" placeholder="https://example.com/thumbnail.png">
+                    </div>
+
+                    <div class="buttons-section">
+                        <div class="button-type-tabs">
+                            <button class="button-type-tab active" onclick="showButtonType(${index}, 'normal')">🔘 أزرار عادية</button>
+                            <button class="button-type-tab" onclick="showButtonType(${index}, 'role')">🔐 أزرار رتب</button>
+                        </div>
+
+                        <div id="normal-buttons-${index}" style="display: block;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">الأزرار العادية</h4>
+                            <div id="normal-buttons-container-${index}"></div>
+                            <button class="btn btn-success" onclick="addButton(${index}, 'normal')" style="margin-top: 10px;">➕ إضافة زر عادي</button>
+                        </div>
+
+                        <div id="role-buttons-${index}" style="display: none;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">أزرار الرتب</h4>
+                            <div id="role-buttons-container-${index}"></div>
+                            <button class="btn btn-success" onclick="addButton(${index}, 'role')" style="margin-top: 10px;">➕ إضافة زر رتب</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(embedDiv);
+                renderButtons(index, embed);
+            });
+        }
+
+        function renderButtons(embedIndex, embed) {
+            const normalContainer = document.getElementById(`normal-buttons-container-${embedIndex}`);
+            const roleContainer = document.getElementById(`role-buttons-container-${embedIndex}`);
+            
+            if (normalContainer) normalContainer.innerHTML = '';
+            if (roleContainer) roleContainer.innerHTML = '';
+
+            if (!embed.buttons) embed.buttons = [];
+
+            embed.buttons.forEach((button, buttonIndex) => {
+                if (button.type === 'normal') {
+                    normalContainer.innerHTML += createNormalButtonHTML(embedIndex, buttonIndex, button);
+                } else {
+                    roleContainer.innerHTML += createRoleButtonHTML(embedIndex, buttonIndex, button);
+                }
+            });
+        }
+
+        function createNormalButtonHTML(embedIndex, buttonIndex, button) {
+            return `
+                <div class="button-item">
+                    <div class="button-row">
+                        <label>نص الزر:</label>
+                        <input type="text" class="form-control" value="${button.label || ''}" onchange="updateButton(${embedIndex}, ${buttonIndex}, 'label', this.value)">
+                    </div>
+                    <div class="button-row">
+                        <label>اللون:</label>
+                        <select class="form-control" onchange="updateButton(${embedIndex}, ${buttonIndex}, 'color', this.value)">
+                            <option value="primary" ${button.color === 'primary' ? 'selected' : ''}>🔵 أزرق</option>
+                            <option value="success" ${button.color === 'success' ? 'selected' : ''}>🟢 أخضر</option>
+                            <option value="danger" ${button.color === 'danger' ? 'selected' : ''}>🔴 أحمر</option>
+                            <option value="secondary" ${button.color === 'secondary' ? 'selected' : ''}>⚫ رمادي</option>
+                        </select>
+                    </div>
+                    <div class="button-row">
+                        <label>إيموجي:</label>
+                        <input type="text" class="form-control" value="${button.emoji || ''}" onchange="updateButton(${embedIndex}, ${buttonIndex}, 'emoji', this.value)" placeholder="🔗">
+                    </div>
+                    <div class="button-row">
+                        <label>الوصف:</label>
+                        <input type="text" class="form-control" value="${button.description || ''}" onchange="updateButton(${embedIndex}, ${buttonIndex}, 'description', this.value)">
+                    </div>
+                    <button class="button-remove" onclick="removeButton(${embedIndex}, ${buttonIndex})">❌ حذف</button>
+                </div>
+            `;
+        }
+
+        function createRoleButtonHTML(embedIndex, buttonIndex, button) {
+            let roleOptions = '';
+            allRoles.forEach(role => {
+                if (role.name !== '@everyone') {
+                    const selected = button.roles && button.roles.includes(role.id) ? 'selected' : '';
+                    roleOptions += `<option value="${role.id}" ${selected}>${role.name}</option>`;
+                }
+            });
+
+            return `
+                <div class="button-item">
+                    <div class="button-row">
+                        <label>نص الزر:</label>
+                        <input type="text" class="form-control" value="${button.label || ''}" onchange="updateButton(${embedIndex}, ${buttonIndex}, 'label', this.value)">
+                    </div>
+                    <div class="button-row">
+                        <label>اللون:</label>
+                        <select class="form-control" onchange="updateButton(${embedIndex}, ${buttonIndex}, 'color', this.value)">
+                            <option value="primary" ${button.color === 'primary' ? 'selected' : ''}>🔵 أزرق</option>
+                            <option value="success" ${button.color === 'success' ? 'selected' : ''}>🟢 أخضر</option>
+                            <option value="danger" ${button.color === 'danger' ? 'selected' : ''}>🔴 أحمر</option>
+                            <option value="secondary" ${button.color === 'secondary' ? 'selected' : ''}>⚫ رمادي</option>
+                        </select>
+                    </div>
+                    <div class="button-row">
+                        <label>إيموجي:</label>
+                        <input type="text" class="form-control" value="${button.emoji || ''}" onchange="updateButton(${embedIndex}, ${buttonIndex}, 'emoji', this.value)" placeholder="👑">
+                    </div>
+                    <div class="button-row">
+                        <label>الرتب:</label>
+                        <select multiple class="form-control" size="4" onchange="updateButtonRoles(${embedIndex}, ${buttonIndex}, this)">
+                            ${roleOptions}
+                        </select>
+                    </div>
+                    <button class="button-remove" onclick="removeButton(${embedIndex}, ${buttonIndex})">❌ حذف</button>
+                </div>
+            `;
+        }
+
+        function updateEmbed(index, field, value) {
+            embeds[index][field] = value;
+        }
+
+        function updateButton(embedIndex, buttonIndex, field, value) {
+            if (!embeds[embedIndex].buttons[buttonIndex]) return;
+            embeds[embedIndex].buttons[buttonIndex][field] = value;
+        }
+
+        function updateButtonRoles(embedIndex, buttonIndex, select) {
+            const selectedRoles = Array.from(select.selectedOptions).map(opt => opt.value);
+            if (!embeds[embedIndex].buttons[buttonIndex]) return;
+            embeds[embedIndex].buttons[buttonIndex].roles = selectedRoles;
+        }
+
+        function addButton(embedIndex, type) {
+            if (!embeds[embedIndex].buttons) embeds[embedIndex].buttons = [];
+            embeds[embedIndex].buttons.push({
+                type: type,
+                label: 'زر جديد',
+                color: 'primary',
+                emoji: '',
+                description: type === 'normal' ? '' : undefined,
+                roles: type === 'role' ? [] : undefined
+            });
+            renderButtons(embedIndex, embeds[embedIndex]);
+        }
+
+        function removeButton(embedIndex, buttonIndex) {
+            embeds[embedIndex].buttons.splice(buttonIndex, 1);
+            renderButtons(embedIndex, embeds[embedIndex]);
+        }
+
+        function removeEmbed(index) {
+            embeds.splice(index, 1);
+            renderEmbeds();
+        }
+
+        function showButtonType(embedIndex, type) {
+            const normalDiv = document.getElementById(`normal-buttons-${embedIndex}`);
+            const roleDiv = document.getElementById(`role-buttons-${embedIndex}`);
+            const tabs = document.querySelectorAll(`#embedsContainer .embed-card:nth-child(${embedIndex + 1}) .button-type-tab`);
+            
+            if (type === 'normal') {
+                normalDiv.style.display = 'block';
+                roleDiv.style.display = 'none';
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                normalDiv.style.display = 'none';
+                roleDiv.style.display = 'block';
+                tabs[0].classList.remove('active');
+                tabs[1].classList.add('active');
+            }
+        }
+
+        async function sendEmbed(embedIndex) {
+            const embed = embeds[embedIndex];
+            const statusDiv = document.getElementById(`send-status-${embedIndex}`);
+            
+            if (!embed.channelId) {
+                statusDiv.style.color = 'var(--danger)';
+                statusDiv.innerText = '❌ الرجاء إدخال ID القناة';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/embeds/${currentServerId}/send`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ embed: embed })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    statusDiv.style.color = 'var(--success)';
+                    statusDiv.innerText = '✅ تم إرسال الإيمبد بنجاح';
+                } else {
+                    statusDiv.style.color = 'var(--danger)';
+                    statusDiv.innerText = '❌ حدث خطأ في الإرسال';
+                }
+            } catch (error) {
+                statusDiv.style.color = 'var(--danger)';
+                statusDiv.innerText = '❌ حدث خطأ: ' + error;
+            }
+        }
+    </script>
+</body>
+</html>

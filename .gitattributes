@@ -1,0 +1,12 @@
+# الملفات اللي عايزها تتشفّر
+config.py filter=git-crypt diff=git-crypt
+.env filter=git-crypt diff=git-crypt
+database.py filter=git-crypt diff=git-crypt
+*.key filter=git-crypt diff=git-crypt
+
+# الملفات اللي متتشفّرش (عشان متخربش حاجة)
+.gitattributes !filter !diff
+.gitignore !filter !diff
+*.md !filter !diff
+templates/* !filter !diff
+app.py !filter !diff

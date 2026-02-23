@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bot_name }} - إدارة بانلات التذاكر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #5865F2;
+            --dark-bg: #1a1a1a;
+            --light-bg: #f0f0f0;
+            --dark-card: #2a2a2a;
+            --light-card: #ffffff;
+            --text-dark: #333;
+            --text-light: #aaa;
+            --border-dark: #444;
+            --border-light: #ddd;
+            --input-bg-dark: #1a1a1a;
+            --input-bg-light: #ffffff;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-bg);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode {
+            background: var(--dark-bg);
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: var(--light-card);
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode .header {
+            background: var(--dark-card);
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #4752c4;
+            transform: translateY(-2px);
+        }
+        
+        .btn.secondary {
+            background: #666;
+        }
+        
+        .btn.secondary:hover {
+            background: #555;
+        }
+        
+        .btn.success {
+            background: var(--success);
+        }
+        
+        .btn.success:hover {
+            background: #218838;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: var(--light-card);
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode .tabs {
+            background: var(--dark-card);
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode .tab {
+            color: #aaa;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .panel-settings {
+            background: var(--light-card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode .panel-settings {
+            background: var(--dark-card);
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .form-group input, 
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--input-bg-light);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode .form-group input,
+        body.dark-mode .form-group select,
+        body.dark-mode .form-group textarea {
+            background: var(--input-bg-dark);
+            border-color: var(--border-dark);
+            color: white;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+            color: inherit;
+        }
+        
+        .options-container {
+            margin-top: 30px;
+            border-top: 2px solid var(--border-light);
+            padding-top: 20px;
+        }
+        
+        body.dark-mode .options-container {
+            border-top-color: var(--border-dark);
+        }
+        
+        .option-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        body.dark-mode .option-item {
+            background: #1a1a1a;
+        }
+        
+        .add-option {
+            background: var(--success);
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .remove-option {
+            background: var(--danger);
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .preview {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        body.dark-mode .preview {
+            background: #1a1a1a;
+        }
+        
+        .preview-title {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .preview-message {
+            background: var(--light-card);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        body.dark-mode .preview-message {
+            background: var(--dark-card);
+        }
+        
+        .preview-embed {
+            background: #2f3136;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .preview-embed-title {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .preview-embed-description {
+            color: #dcddde;
+            margin-bottom: 10px;
+        }
+        
+        .preview-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .preview-button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: default;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .button-green { background: #57F287; color: black; }
+        .button-red { background: #ED4245; color: white; }
+        .button-blue { background: #5865F2; color: white; }
+        .button-grey { background: #4f545c; color: white; }
+        
+        .preview-menu select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+        
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎫 إدارة بانلات التذاكر - {{ server_name }}</h1>
+            <div class="header-buttons">
+                <button class="btn secondary" onclick="goBack()">⬅️ رجوع</button>
+                <button class="btn" onclick="toggleTheme()" id="themeToggleBtn">🌙 الوضع الليلي</button>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchPanel(1)">البانل الأول</button>
+            <button class="tab" onclick="switchPanel(2)">البانل الثاني</button>
+            <button class="tab" onclick="switchPanel(3)">البانل الثالث</button>
+        </div>
+        
+        <div class="panel-settings" id="panelSettings">
+            <div style="text-align: center; padding: 40px;">
+                <h2 style="color: var(--primary);">جاري التحميل...</h2>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentPanel = 1;
+        let panels = {{ panels|tojson }};
+        let currentOptions = [];
+        
+        function switchPanel(num) {
+            currentPanel = num;
+            
+            document.querySelectorAll('.tab').forEach((tab, index) => {
+                if (index + 1 === num) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            renderPanelSettings();
+        }
+        
+        function renderPanelSettings() {
+            let panel = panels.find(p => p.panel_number === currentPanel);
+            if (!panel) {
+                panel = {
+                    panel_number: currentPanel,
+                    panel_name: `البانل ${currentPanel}`,
+                    message_type: 'text',
+                    interaction_type: 'buttons',
+                    content: '',
+                    embed_title: '',
+                    embed_description: '',
+                    embed_color: '#5865F2',
+                    image_url: '',
+                    thumbnail_url: '',
+                    menu_placeholder: 'اختر خياراً...',
+                    options: []
+                };
+            }
+            
+            currentOptions = panel.options || [];
+            
+            const messageType = panel.message_type || 'text';
+            const interactionType = panel.interaction_type || 'buttons';
+            
+            const html = `
+                <h2 style="color: var(--primary); margin-bottom: 20px;">⚙️ ${panel.panel_name || `البانل ${panel.panel_number}`}</h2>
+                
+                <div class="form-group">
+                    <label>اسم البانل</label>
+                    <input type="text" id="panelName" value="${panel.panel_name || ''}" placeholder="أدخل اسم البانل">
+                </div>
+                
+                <div class="form-group">
+                    <label>نوع الرسالة</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="messageType" value="text" ${messageType === 'text' ? 'checked' : ''} onchange="toggleMessageType('text')">
+                            📝 رسالة عادية
+                        </label>
+                        <label>
+                            <input type="radio" name="messageType" value="embed" ${messageType === 'embed' ? 'checked' : ''} onchange="toggleMessageType('embed')">
+                            🎨 إيمبد
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="textSettings" style="display: ${messageType === 'text' ? 'block' : 'none'}">
+                    <div class="form-group">
+                        <label>نص الرسالة</label>
+                        <textarea id="messageContent" rows="4" placeholder="أدخل نص الرسالة...">${panel.content || ''}</textarea>
+                    </div>
+                </div>
+                
+                <div id="embedSettings" style="display: ${messageType === 'embed' ? 'block' : 'none'}">
+                    <div class="form-group">
+                        <label>عنوان الإيمبد</label>
+                        <input type="text" id="embedTitle" value="${panel.embed_title || ''}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>وصف الإيمبد</label>
+                        <textarea id="embedDescription" rows="4">${panel.embed_description || ''}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>لون الإيمبد</label>
+                        <input type="color" id="embedColor" value="${panel.embed_color || '#5865F2'}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>رابط الصورة (اختياري)</label>
+                        <input type="url" id="imageUrl" value="${panel.image_url || ''}" placeholder="https://...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>رابط الصورة المصغرة (اختياري)</label>
+                        <input type="url" id="thumbnailUrl" value="${panel.thumbnail_url || ''}" placeholder="https://...">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>نوع التفاعل</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="interactionType" value="buttons" ${interactionType === 'buttons' ? 'checked' : ''} onchange="toggleInteractionType('buttons')">
+                            🔘 أزرار
+                        </label>
+                        <label>
+                            <input type="radio" name="interactionType" value="menu" ${interactionType === 'menu' ? 'checked' : ''} onchange="toggleInteractionType('menu')">
+                            📋 قائمة منسدلة
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="menuPlaceholderField" style="display: ${interactionType === 'menu' ? 'block' : 'none'}; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>نص القائمة (Placeholder)</label>
+                        <input type="text" id="menuPlaceholder" value="${panel.menu_placeholder || 'اختر خياراً...'}" placeholder="مثال: اختر القسم المناسب">
+                    </div>
+                </div>
+                
+                <div class="options-container">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">
+                        ${interactionType === 'buttons' ? '🔘 إعدادات الأزرار' : '📋 إعدادات القائمة'}
+                    </h3>
+                    
+                    <div id="optionsList"></div>
+                    
+                    <button class="add-option" onclick="addOption()">+ إضافة ${interactionType === 'buttons' ? 'زر' : 'خيار'}</button>
+                </div>
+                
+                <div class="preview">
+                    <h3 class="preview-title">👀 معاينة</h3>
+                    <div id="preview"></div>
+                </div>
+                
+                <button class="btn success" onclick="savePanel()" style="margin-top: 20px; width: 100%;">💾 حفظ البانل</button>
+            `;
+            
+            document.getElementById('panelSettings').innerHTML = html;
+            renderOptions();
+            updatePreview();
+        }
+        
+        function toggleMessageType(type) {
+            document.getElementById('textSettings').style.display = type === 'text' ? 'block' : 'none';
+            document.getElementById('embedSettings').style.display = type === 'embed' ? 'block' : 'none';
+            updatePreview();
+        }
+        
+        function toggleInteractionType(type) {
+            document.querySelector('.options-container h3').innerHTML = type === 'buttons' ? '🔘 إعدادات الأزرار' : '📋 إعدادات القائمة';
+            document.querySelector('.add-option').innerHTML = `+ إضافة ${type === 'buttons' ? 'زر' : 'خيار'}`;
+            document.getElementById('menuPlaceholderField').style.display = type === 'menu' ? 'block' : 'none';
+            renderOptions();
+            updatePreview();
+        }
+        
+        function renderOptions() {
+            const container = document.getElementById('optionsList');
+            if (!container) return;
+            
+            const typeRadios = document.getElementsByName('interactionType');
+            let type = 'buttons';
+            for (let radio of typeRadios) {
+                if (radio.checked) {
+                    type = radio.value;
+                    break;
+                }
+            }
+            
+            let html = '';
+            currentOptions.forEach((opt, index) => {
+                if (type === 'buttons') {
+                    html += `
+                        <div class="option-item">
+                            <input type="text" value="${opt.label || ''}" placeholder="نص الزر" onchange="updateOption(${index}, 'label', this.value)">
+                            <input type="text" value="${opt.emoji || ''}" placeholder="إيموجي" onchange="updateOption(${index}, 'emoji', this.value)">
+                            <select onchange="updateOption(${index}, 'color', this.value)">
+                                <option value="green" ${opt.color === 'green' ? 'selected' : ''}>🟢 أخضر</option>
+                                <option value="red" ${opt.color === 'red' ? 'selected' : ''}>🔴 أحمر</option>
+                                <option value="blue" ${opt.color === 'blue' ? 'selected' : ''}>🔵 أزرق</option>
+                                <option value="grey" ${opt.color === 'grey' ? 'selected' : ''}>⚫ رمادي</option>
+                            </select>
+                            <input type="text" value="${opt.value || ''}" placeholder="القيمة" onchange="updateOption(${index}, 'value', this.value)">
+                            <button class="remove-option" onclick="removeOption(${index})">✕</button>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="option-item">
+                            <input type="text" value="${opt.label || ''}" placeholder="اسم الخيار" onchange="updateOption(${index}, 'label', this.value)">
+                            <input type="text" value="${opt.emoji || ''}" placeholder="إيموجي" onchange="updateOption(${index}, 'emoji', this.value)">
+                            <input type="text" value="${opt.description || ''}" placeholder="الوصف" onchange="updateOption(${index}, 'description', this.value)">
+                            <input type="text" value="${opt.value || ''}" placeholder="القيمة" onchange="updateOption(${index}, 'value', this.value)">
+                            <button class="remove-option" onclick="removeOption(${index})">✕</button>
+                        </div>
+                    `;
+                }
+            });
+            
+            container.innerHTML = html || '<p style="color: #666; text-align: center; padding: 20px;">لم تتم إضافة أي خيارات بعد</p>';
+        }
+        
+        function updateOption(index, field, value) {
+            if (!currentOptions[index]) {
+                const typeRadios = document.getElementsByName('interactionType');
+                let type = 'buttons';
+                for (let radio of typeRadios) {
+                    if (radio.checked) {
+                        type = radio.value;
+                        break;
+                    }
+                }
+                currentOptions[index] = { type: type };
+            }
+            currentOptions[index][field] = value;
+            updatePreview();
+        }
+        
+        function addOption() {
+            const typeRadios = document.getElementsByName('interactionType');
+            let type = 'buttons';
+            for (let radio of typeRadios) {
+                if (radio.checked) {
+                    type = radio.value;
+                    break;
+                }
+            }
+            
+            const newOption = { 
+                type: type,
+                label: type === 'buttons' ? 'زر جديد' : 'خيار جديد',
+                emoji: '',
+                value: `opt_${currentOptions.length}`,
+                description: type === 'buttons' ? undefined : ''
+            };
+            if (type === 'buttons') {
+                newOption.color = 'blue';
+            }
+            currentOptions.push(newOption);
+            renderOptions();
+            updatePreview();
+        }
+        
+        function removeOption(index) {
+            currentOptions.splice(index, 1);
+            renderOptions();
+            updatePreview();
+        }
+        
+        function updatePreview() {
+            const preview = document.getElementById('preview');
+            if (!preview) return;
+            
+            const messageTypeRadios = document.getElementsByName('messageType');
+            let messageType = 'text';
+            for (let radio of messageTypeRadios) {
+                if (radio.checked) {
+                    messageType = radio.value;
+                    break;
+                }
+            }
+            
+            const interactionTypeRadios = document.getElementsByName('interactionType');
+            let interactionType = 'buttons';
+            for (let radio of interactionTypeRadios) {
+                if (radio.checked) {
+                    interactionType = radio.value;
+                    break;
+                }
+            }
+            
+            if (messageType === 'text') {
+                const content = document.getElementById('messageContent')?.value || 'نص الرسالة سيظهر هنا';
+                preview.innerHTML = `<div class="preview-message">${content}</div>`;
+            } else {
+                const title = document.getElementById('embedTitle')?.value || 'عنوان الإيمبد';
+                const description = document.getElementById('embedDescription')?.value || 'وصف الإيمبد';
+                const color = document.getElementById('embedColor')?.value || '#5865F2';
+                const image = document.getElementById('imageUrl')?.value || '';
+                
+                let embedHtml = `
+                    <div class="preview-embed" style="border-left-color: ${color}">
+                        <div class="preview-embed-title">${title}</div>
+                        <div class="preview-embed-description">${description}</div>
+                `;
+                
+                if (image) {
+                    embedHtml += `<img src="${image}" style="max-width:100%; border-radius:8px; margin-top:10px;" onerror="this.style.display='none'">`;
+                }
+                
+                embedHtml += `</div>`;
+                preview.innerHTML = embedHtml;
+            }
+            
+            if (interactionType === 'buttons') {
+                let buttonsHtml = '<div class="preview-buttons">';
+                currentOptions.forEach(opt => {
+                    const color = opt.color || 'blue';
+                    buttonsHtml += `
+                        <button class="preview-button button-${color}" disabled>
+                            ${opt.emoji || ''} ${opt.label || 'زر'}
+                        </button>
+                    `;
+                });
+                buttonsHtml += '</div>';
+                preview.innerHTML += buttonsHtml;
+            } else {
+                if (currentOptions.length > 0) {
+                    const placeholder = document.getElementById('menuPlaceholder')?.value || 'اختر خياراً...';
+                    let menuHtml = `<div class="preview-menu"><select style="width:100%;padding:10px;">`;
+                    menuHtml += `<option value="" disabled selected>${placeholder}</option>`;
+                    currentOptions.forEach(opt => {
+                        menuHtml += `<option value="${opt.value || ''}">${opt.emoji || ''} ${opt.label || 'خيار'}</option>`;
+                    });
+                    menuHtml += '</select></div>';
+                    preview.innerHTML += menuHtml;
+                }
+            }
+        }
+        
+        function savePanel() {
+            const messageTypeRadios = document.getElementsByName('messageType');
+            let messageType = 'text';
+            for (let radio of messageTypeRadios) {
+                if (radio.checked) {
+                    messageType = radio.value;
+                    break;
+                }
+            }
+            
+            const interactionTypeRadios = document.getElementsByName('interactionType');
+            let interactionType = 'buttons';
+            for (let radio of interactionTypeRadios) {
+                if (radio.checked) {
+                    interactionType = radio.value;
+                    break;
+                }
+            }
+            
+            // تجهيز الخيارات مع التأكد من وجود القيمة (value)
+            const options = currentOptions.map((opt, index) => {
+                const baseOpt = {
+                    label: opt.label || 'خيار',
+                    emoji: opt.emoji || '',
+                    value: opt.value || `opt_${index}`,  // هذا هو المهم - القيمة
+                    type: interactionType === 'buttons' ? 'button' : 'menu_option'
+                };
+                
+                if (interactionType === 'buttons') {
+                    baseOpt.color = opt.color || 'blue';
+                } else {
+                    baseOpt.description = opt.description || '';
+                }
+                
+                return baseOpt;
+            });
+            
+            const panelData = {
+                panel_name: document.getElementById('panelName')?.value || `Panel ${currentPanel}`,
+                message_type: messageType,
+                interaction_type: interactionType,
+                content: document.getElementById('messageContent')?.value || '',
+                embed_title: document.getElementById('embedTitle')?.value || '',
+                embed_description: document.getElementById('embedDescription')?.value || '',
+                embed_color: document.getElementById('embedColor')?.value || '#5865F2',
+                image_url: document.getElementById('imageUrl')?.value || '',
+                thumbnail_url: document.getElementById('thumbnailUrl')?.value || '',
+                menu_placeholder: document.getElementById('menuPlaceholder')?.value || 'اختر خياراً...',
+                options: options
+            };
+            
+            console.log('Saving panel data - VALUE check:', options.map(o => ({label: o.label, value: o.value})));
+            
+            fetch(`/save_ticket_panel/{{ server_id }}/${currentPanel}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(panelData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ تم حفظ البانل بنجاح!');
+                } else {
+                    alert('❌ حدث خطأ في حفظ البانل');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ حدث خطأ في حفظ البانل');
+            });
+        }
+        
+        function goBack() {
+            window.location.href = `/server/{{ server_id }}`;
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const themeBtn = document.getElementById('themeToggleBtn');
+            if (document.body.classList.contains('dark-mode')) {
+                themeBtn.textContent = '☀️ الوضع النهاري';
+                localStorage.setItem('darkMode', 'true');
+            } else {
+                themeBtn.textContent = '🌙 الوضع الليلي';
+                localStorage.setItem('darkMode', 'false');
+            }
+        }
+        
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('themeToggleBtn').textContent = '☀️ الوضع النهاري';
+        }
+        
+        switchPanel(1);
+    </script>
+</body>
+</html>

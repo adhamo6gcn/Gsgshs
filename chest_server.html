@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bot_name }} - Chests - {{ guild.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #5865F2;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --text-primary: #fff;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); color: #333; }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+        
+        .server-info {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .server-name {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .server-id {
+            color: var(--text-secondary);
+            font-family: monospace;
+        }
+        
+        .actions {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .action-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .action-title {
+            font-size: 18px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .action-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .action-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.success {
+            background: var(--success);
+            color: white;
+            display: block;
+        }
+        
+        .result.error {
+            background: var(--danger);
+            color: white;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span style="font-size: 32px;">🗃️</span>
+                {{ guild.name }}
+            </h1>
+            <button class="btn btn-primary" onclick="window.location.href='/chests'">⬅️ رجوع</button>
+        </div>
+        
+        <div class="server-info">
+            <div class="server-name">{{ guild.name }}</div>
+            <div class="server-id">🆔 {{ guild.id }}</div>
+        </div>
+        
+        <div class="actions">
+            <!-- تايم -->
+            <div class="action-card">
+                <div class="action-title">
+                    <span style="font-size: 24px;">⏱️</span>
+                    إعطاء تايم (أسبوع)
+                </div>
+                <div class="action-form">
+                    <input type="text" class="action-input" id="timeoutUserId" placeholder="ايدي العضو">
+                    <button class="btn btn-warning" onclick="giveTimeout()">تنفيذ</button>
+                </div>
+                <div id="timeoutResult" class="result"></div>
+            </div>
+            
+            <!-- باند -->
+            <div class="action-card">
+                <div class="action-title">
+                    <span style="font-size: 24px;">🚫</span>
+                    باند
+                </div>
+                <div class="action-form">
+                    <input type="text" class="action-input" id="banUserId" placeholder="ايدي العضو">
+                    <button class="btn btn-danger" onclick="giveBan()">تنفيذ</button>
+                </div>
+                <div id="banResult" class="result"></div>
+            </div>
+            
+            <!-- اعطاء ادمن -->
+            <div class="action-card">
+                <div class="action-title">
+                    <span style="font-size: 24px;">👑</span>
+                    إعطاء رتبة ادمن
+                </div>
+                <div class="action-form">
+                    <input type="text" class="action-input" id="adminUserId" placeholder="ايدي العضو">
+                    <button class="btn btn-success" onclick="giveAdmin()">تنفيذ</button>
+                </div>
+                <div id="adminResult" class="result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const guildId = '{{ guild.id }}';
+        
+        async function giveTimeout() {
+            const userId = document.getElementById('timeoutUserId').value;
+            const resultDiv = document.getElementById('timeoutResult');
+            
+            if (!userId) {
+                resultDiv.className = 'result error';
+                resultDiv.innerText = '❌ الرجاء إدخال ايدي العضو';
+                return;
+            }
+            
+            try {
+                const res = await fetch(`/chests/${guildId}/timeout`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                
+                const data = await res.json();
+                resultDiv.className = data.success ? 'result success' : 'result error';
+                resultDiv.innerText = data.success ? '✅ ' + data.message : '❌ ' + data.message;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerText = '❌ حدث خطأ: ' + error;
+            }
+        }
+        
+        async function giveBan() {
+            const userId = document.getElementById('banUserId').value;
+            const resultDiv = document.getElementById('banResult');
+            
+            if (!userId) {
+                resultDiv.className = 'result error';
+                resultDiv.innerText = '❌ الرجاء إدخال ايدي العضو';
+                return;
+            }
+            
+            try {
+                const res = await fetch(`/chests/${guildId}/ban`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                
+                const data = await res.json();
+                resultDiv.className = data.success ? 'result success' : 'result error';
+                resultDiv.innerText = data.success ? '✅ ' + data.message : '❌ ' + data.message;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerText = '❌ حدث خطأ: ' + error;
+            }
+        }
+        
+        async function giveAdmin() {
+            const userId = document.getElementById('adminUserId').value;
+            const resultDiv = document.getElementById('adminResult');
+            
+            if (!userId) {
+                resultDiv.className = 'result error';
+                resultDiv.innerText = '❌ الرجاء إدخال ايدي العضو';
+                return;
+            }
+            
+            try {
+                const res = await fetch(`/chests/${guildId}/admin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                
+                const data = await res.json();
+                resultDiv.className = data.success ? 'result success' : 'result error';
+                resultDiv.innerText = data.success ? '✅ ' + data.message : '❌ ' + data.message;
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerText = '❌ حدث خطأ: ' + error;
+            }
+        }
+    </script>
+</body>
+</html>

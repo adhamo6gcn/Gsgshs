@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bot_name }} - الداشبورد</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode {
+            background: #1a1a1a;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            color: #5865F2;
+        }
+        
+        .toggle-btn {
+            padding: 10px 20px;
+            background: #5865F2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .toggle-btn:hover {
+            background: #4752c4;
+        }
+        
+        .servers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .server-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        body.dark-mode .server-card {
+            background: #2a2a2a;
+            box-shadow: 0 2px 10px rgba(255,255,255,0.1);
+        }
+        
+        .server-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .server-card h2 {
+            color: #5865F2;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .server-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        body.dark-mode .stat {
+            background: #1a1a1a;
+            border: 1px solid #444;
+        }
+        
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #5865F2;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        body.dark-mode .stat-label {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 {{ bot_name }} - الداشبورد</h1>
+            <button class="toggle-btn" onclick="toggleDarkMode()">🌙 الوضع الليلي</button>
+        </div>
+        
+        <div class="servers-grid">
+            {% for server in servers %}
+            <div class="server-card" onclick="goToServer('{{ server.id }}')">
+                <h2>{{ server.name }}</h2>
+                <div class="server-stats">
+                    <div class="stat">
+                        <div class="stat-number">{{ server.total_members }}</div>
+                        <div class="stat-label">أعضاء</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">{{ server.online_members }}</div>
+                        <div class="stat-label">أونلاين 🟢</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+        
+        function goToServer(serverId) {
+            window.location.href = `/server/${serverId}`;
+        }
+        
+        // تفعيل الوضع الليلي إذا كان محفوظ
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>

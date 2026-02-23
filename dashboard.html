@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bot_name }} - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #5865F2;
+            --dark-bg: #1a1a1a;
+            --light-bg: #f0f0f0;
+            --dark-card: #2a2a2a;
+            --light-card: #ffffff;
+            --text-dark: #333;
+            --text-light: #aaa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-bg);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode {
+            background: var(--dark-bg);
+            color: #fff;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--light-card);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            z-index: 1000;
+        }
+        
+        body.dark-mode .sidebar {
+            background: var(--dark-card);
+            box-shadow: 2px 0 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar.closed {
+            transform: translateX(-250px);
+        }
+        
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h3 {
+            color: var(--primary);
+            font-size: 16px;
+        }
+        
+        .close-sidebar {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 20px;
+            cursor: pointer;
+            display: none;
+        }
+        
+        .sidebar.closed .close-sidebar {
+            display: block;
+        }
+        
+        .servers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .server-item {
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        body.dark-mode .server-item {
+            background: #1a1a1a;
+        }
+        
+        .server-item:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .server-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .server-item:hover .server-icon {
+            background: white;
+            color: var(--primary);
+        }
+        
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: 250px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        
+        .main.sidebar-closed {
+            margin-left: 0;
+        }
+        
+        .header {
+            background: var(--light-card);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid #eee;
+        }
+        
+        body.dark-mode .header {
+            background: var(--dark-card);
+            border-bottom-color: #444;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .menu-toggle {
+            background: var(--primary);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-toggle:hover {
+            background: #4752c4;
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .theme-toggle, .user-menu {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .theme-toggle:hover, .user-menu:hover {
+            background: #4752c4;
+        }
+        
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .servers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .server-card {
+            background: var(--light-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        body.dark-mode .server-card {
+            background: var(--dark-card);
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.1);
+        }
+        
+        .server-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(88, 101, 242, 0.3);
+        }
+        
+        .server-header {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .server-icon-large {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        
+        .server-name {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .server-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        body.dark-mode .stat {
+            background: #1a1a1a;
+            border: 1px solid #444;
+        }
+        
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        body.dark-mode .stat-label {
+            color: #aaa;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+        
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Servers</h3>
+                <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
+            </div>
+            <div class="servers-list" id="serversList">
+                {% for guild in guilds %}
+                <div class="server-item" onclick="goToServer('{{ guild.id }}')">
+                    <div class="server-icon">
+                        {{ guild.name[0] }}
+                    </div>
+                    <span>{{ guild.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="main" id="main">
+            <div class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <h1>{{ bot_name }}</h1>
+                </div>
+                <div class="header-controls">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+                    <button class="user-menu" onclick="openUserMenu()">👤 {{ user.username }}</button>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="servers-grid" id="serversGrid">
+                    {% for guild in guilds %}
+                    <div class="server-card" onclick="goToServer('{{ guild.id }}')">
+                        <div class="server-header">
+                            <div class="server-icon-large">
+                                {{ guild.name[0] }}
+                            </div>
+                            <div class="server-name">{{ guild.name }}</div>
+                        </div>
+                        <div class="server-stats">
+                            <div class="stat">
+                                <div class="stat-number">{{ guild.member_count }}</div>
+                                <div class="stat-label">Members</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-number">{{ guild.online_count }}</div>
+                                <div class="stat-label">Online 🟢</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main');
+            sidebar.classList.toggle('closed');
+            main.classList.toggle('sidebar-closed');
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            document.querySelector('.theme-toggle').textContent = 
+                document.body.classList.contains('dark-mode') ? '☀️ Light Mode' : '🌙 Dark Mode';
+        }
+        
+        function goToServer(serverId) {
+            window.location.href = `/server/${serverId}`;
+        }
+        
+        function openUserMenu() {
+            const menu = confirm('Logout?');
+            if (menu) {
+                window.location.href = '/logout';
+            }
+        }
+        
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.theme-toggle').textContent = '☀️ Light Mode';
+        }
+    </script>
+</body>
+</html>
